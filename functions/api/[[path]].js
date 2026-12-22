@@ -83,23 +83,33 @@ export async function onRequest({ request, env }) {
   }
 
   if (path === "/api/chat" && request.method === "POST") {
-    if (!env.OPENAI_API_KEY || !env.SESSION_SECRET) return json({ error: "The AI service is not configured yet. Add OPENAI_API_KEY and SESSION_SECRET in Cloudflare Pages settings." }, 503);
-    const user = await readSession(request, env.SESSION_SECRET);
+    const geminiApiKey = (env.GEMINI_API_KEY || "").trim();
+    const sessionSecret = (env.SESSION_SECRET || "").trim();
+    if (!geminiApiKey || !sessionSecret) return json({ error: "The AI service is not configured yet. Add GEMINI_API_KEY and SESSION_SECRET in Cloudflare Pages Production variables." }, 503);
+    const user = await readSession(request, sessionSecret);
     if (!user) return json({ error: "Please sign in with Google first." }, 401);
     let body;
     try { body = await request.json(); } catch { return json({ error: "Invalid request." }, 400); }
     const messages = Array.isArray(body.messages) ? body.messages.slice(-20) : [];
     if (!messages.length || messages.some(m => !["user", "assistant"].includes(m.role) || typeof m.content !== "string")) return json({ error: "Please send a valid message." }, 400);
-    const input = messages.map(m => ({ role: m.role, content: m.content.slice(0, 12000) }));
-    const response = await fetch("https://api.openai.com/v1/responses", {
+
+    const contents = messages.map(m => ({
+      role: m.role === "assistant" ? "model" : "user",
+      parts: [{ text: m.content.slice(0, 12000) }]
+    }));
+    const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent", {
       method: "POST",
-      headers: { "Authorization": "Bearer " + env.OPENAI_API_KEY, "Content-Type": "application/json" },
-      body: JSON.stringify({ model: env.OPENAI_MODEL || "gpt-4.1-mini", instructions: "You are Gursahib's AI, a helpful, clear, and respectful assistant. Answer accurately and explain uncertainty when needed.", input, max_output_tokens: 1200 })
+      headers: { "x-goog-api-key": geminiApiKey, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: "You are Gursahib's AI, a helpful, clear, and respectful assistant. Answer accurately and explain uncertainty when needed." }] },
+        contents,
+        generationConfig: { maxOutputTokens: 1200 }
+      })
     });
     const result = await response.json().catch(() => ({}));
-    if (!response.ok) return json({ error: result.error?.message || "The AI service could not complete your request." }, 502);
-    const message = (result.output || []).flatMap(item => item.content || []).filter(item => item.type === "output_text").map(item => item.text).join("\n").trim();
-    if (!message) return json({ error: "The AI returned an empty response. Please try again." }, 502);
+    if (!response.ok) return json({ error: result.error?.message || "Gemini could not complete your request." }, 502);
+    const message = (result.candidates || []).flatMap(candidate => candidate.content?.parts || []).map(part => part.text || "").join("\n").trim();
+    if (!message) return json({ error: result.promptFeedback?.blockReason ? "Gemini blocked this request. Please try rephrasing it." : "Gemini returned an empty response. Please try again." }, 502);
     return json({ message });
   }
 
