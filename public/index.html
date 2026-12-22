@@ -1,0 +1,98 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101014">
+  <title>Gursahib's AI</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-icon">G</div>
+      <span>Gursahib's AI</span>
+      <button class="close-sidebar" id="closeSidebar">×</button>
+    </div>
+
+    <button class="new-chat" id="newChat">＋ New chat</button>
+
+    <div class="history-heading">YOUR CONVERSATIONS</div>
+    <div class="chat-history" id="chatHistory">
+      <p class="empty-history">Sign in to save your conversations.</p>
+    </div>
+
+    <div class="sidebar-bottom">
+      <button class="sidebar-button" id="themeToggle">◐ <span>Switch appearance</span></button>
+      <div class="user-profile">
+        <div class="avatar" id="avatar">G</div>
+        <div class="profile-info">
+          <strong id="userName">Guest</strong>
+          <small id="userEmail">Not signed in</small>
+        </div>
+        <button id="signOutButton" class="signout hidden" title="Sign out">↪</button>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <button class="menu-button" id="menuButton">☰</button>
+      <span class="mobile-brand">Gursahib's AI</span>
+      <span class="model-label">AI Assistant <span class="online-dot"></span></span>
+    </header>
+
+    <section class="chat-area" id="chatArea">
+      <div class="welcome" id="welcome">
+        <div class="welcome-logo">G</div>
+        <h1>What can I help you with?</h1>
+        <p>Your ideas deserve intelligent answers.</p>
+
+        <div class="suggestions">
+          <button class="suggestion" data-prompt="Explain artificial intelligence in simple words.">✦ <span>Explain something</span></button>
+          <button class="suggestion" data-prompt="Give me creative business ideas.">↗ <span>Generate ideas</span></button>
+          <button class="suggestion" data-prompt="Help me write a professional email.">✎ <span>Write something</span></button>
+          <button class="suggestion" data-prompt="Teach me something interesting today.">◎ <span>Learn something</span></button>
+        </div>
+
+        <div class="login-prompt" id="loginPrompt">
+          <p>Sign in to save your conversations.</p>
+          <button id="welcomeSignIn" class="google-button">
+            <span class="google-g">G</span> Continue with Google
+          </button>
+        </div>
+      </div>
+
+      <div class="messages" id="messages"></div>
+    </section>
+
+    <footer class="composer-area">
+      <form class="composer" id="chatForm">
+        <textarea id="messageInput" placeholder="Message Gursahib's AI..." rows="1" maxlength="12000"></textarea>
+        <button type="submit" id="sendButton" aria-label="Send message">↑</button>
+      </form>
+      <p class="disclaimer">Gursahib's AI can make mistakes. Check important information.</p>
+    </footer>
+  </main>
+</div>
+
+<!-- Google login modal -->
+<div class="modal-backdrop hidden" id="loginModal">
+  <div class="modal">
+    <button class="modal-close" id="closeModal">×</button>
+    <div class="welcome-logo modal-logo">G</div>
+    <h2>Welcome to Gursahib's AI</h2>
+    <p>Sign in to start saving your conversations.</p>
+    <div id="googleButton"></div>
+    <p class="modal-error" id="loginError"></p>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="/app.js"></script>
+</body>
+</html>
