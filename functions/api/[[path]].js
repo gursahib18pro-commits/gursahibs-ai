@@ -50,11 +50,13 @@ export async function onRequest({ request, env }) {
   if (!sameOrigin(request)) return json({ error: "Request origin not allowed." }, 403);
 
   if (path === "/api/config" && request.method === "GET") {
-    return json({ googleClientId: env.GOOGLE_CLIENT_ID || "", sessionSecretConfigured: Boolean(env.SESSION_SECRET) });
+    return json({ googleClientId: (env.GOOGLE_CLIENT_ID || "").trim(), sessionSecretConfigured: Boolean((env.SESSION_SECRET || "").trim()) });
   }
 
   if (path === "/api/auth/google" && request.method === "POST") {
-    if (!env.GOOGLE_CLIENT_ID || !env.SESSION_SECRET) return json({ error: "Google login is not configured in Cloudflare Pages settings." }, 503);
+    const googleClientId = (env.GOOGLE_CLIENT_ID || "").trim();
+    const sessionSecret = (env.SESSION_SECRET || "").trim();
+    if (!googleClientId || !sessionSecret) return json({ error: "Google login is not configured in Cloudflare Pages settings." }, 503);
     let body;
     try { body = await request.json(); } catch { return json({ error: "Invalid request." }, 400); }
     if (!body.credential) return json({ error: "Google credential is missing." }, 400);
@@ -62,11 +64,11 @@ export async function onRequest({ request, env }) {
     if (!verify.ok) return json({ error: "Google could not verify this sign-in. Please try again." }, 401);
     const claims = await verify.json();
     const issuerOk = claims.iss === "accounts.google.com" || claims.iss === "https://accounts.google.com";
-    if (!issuerOk || claims.aud !== env.GOOGLE_CLIENT_ID || claims.email_verified !== "true" || Number(claims.exp) <= Math.floor(Date.now() / 1000) || !claims.sub || !claims.email) {
+    if (!issuerOk || claims.aud !== googleClientId || claims.email_verified !== "true" || Number(claims.exp) <= Math.floor(Date.now() / 1000) || !claims.sub || !claims.email) {
       return json({ error: "Google sign-in verification failed." }, 401);
     }
     const user = { sub: claims.sub, email: claims.email, name: claims.name || claims.email.split("@")[0], picture: claims.picture || "" };
-    const session = await makeSession(user, env.SESSION_SECRET);
+    const session = await makeSession(user, sessionSecret);
     return json({ user }, 200, { "Set-Cookie": cookie(session, 604800) });
   }
 
