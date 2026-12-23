@@ -15,3 +15,11 @@ body.light{color-scheme:light;--bg:#f7f7f7;--sidebar:#fff;--panel:#fff;--panel2:
 .toast{position:fixed;bottom:25px;left:50%;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:11px 16px;border-radius:8px;font-size:11px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:30}.toast.show{opacity:1}.hidden{display:none!important}
 @media(max-width:700px){.sidebar{position:fixed;top:0;bottom:0;left:0;transform:translateX(-100%);transition:transform .25s;width:min(290px,86vw)}.sidebar.open{transform:translateX(0)}.close-sidebar{display:block;margin-left:auto}.menu-button{display:block}.mobile-brand{display:block;font-family:"Space Grotesk",sans-serif;font-size:13px;font-weight:700}.topbar{padding:0 15px;height:55px}.topbar-right{font-size:8px}.chat-area{padding:20px 14px}.welcome{margin:auto 0}.welcome h1{font-size:34px;letter-spacing:-1.5px}.suggestions{grid-template-columns:1fr;gap:8px;margin-top:25px}.suggestion{padding:13px}.composer-area{padding:9px 10px 12px}.message{font-size:13px;gap:9px}.welcome-kicker{font-size:8px;letter-spacing:1.7px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
+
+/* ChatGPT-style message alignment */
+.message.user-message{justify-content:flex-end}
+.user-message .message-avatar{display:none}
+.user-message .message-content{flex:0 1 auto;max-width:min(78%,650px);background:var(--panel2);border:1px solid var(--border);padding:11px 15px;border-radius:18px}
+.user-message .message-role{display:none}
+.user-message .message-body{line-height:1.65}
+@media(max-width:700px){.user-message .message-content{max-width:88%}}
