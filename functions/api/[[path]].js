@@ -50,7 +50,7 @@ export async function onRequest({ request, env }) {
   if (!sameOrigin(request)) return json({ error: "Request origin not allowed." }, 403);
 
   if (path === "/api/config" && request.method === "GET") {
-    return json({ googleClientId: (env.GOOGLE_CLIENT_ID || "").trim(), sessionSecretConfigured: Boolean((env.SESSION_SECRET || "").trim()) });
+    return json({ googleClientId: (env.GOOGLE_CLIENT_ID || "").trim(), sessionSecretConfigured: Boolean((env.SESSION_SECRET || "").trim()), geminiApiKeyConfigured: Boolean((env.GEMINI_API_KEY || "").trim()) });
   }
 
   if (path === "/api/auth/google" && request.method === "POST") {
